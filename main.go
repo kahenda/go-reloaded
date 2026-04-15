@@ -8,27 +8,25 @@ import (
 )
 
 func main() {
-	// --- COMMIT 2: FILE HANDLING ---
+	// --- FILE HANDLING ---
 	args := os.Args[1:]
 	if len(args) < 2 {
-		fmt.Println("Usage: go run . <input.txt> <output.txt>")
+		fmt.Println("Usage: go run . sample.txt result.txt")
 		return
 	}
 
-	// Read from sample.txt
 	content, err := os.ReadFile(args[0])
 	if err != nil {
 		fmt.Println("Error reading file:", err)
 		return
 	}
 
-	// Split into words
 	words := strings.Fields(string(content))
 
-	// --- THE PROCESSING LOOP (Commits 3 & 4) ---
+	// --- THE PROCESSING LOOP ---
 	for i := 0; i < len(words); i++ {
 
-		// COMMIT 3: Hex and Bin
+		// 1. HEX & BIN (Was missing on server, added back here)
 		if words[i] == "(hex)" && i > 0 {
 			val, _ := strconv.ParseInt(words[i-1], 16, 64)
 			words[i-1] = fmt.Sprint(val)
@@ -40,7 +38,7 @@ func main() {
 			words = append(words[:i], words[i+1:]...)
 			i--
 
-		// COMMIT 4: Single Casing (up, low, cap)
+		// 2. SINGLE CASING (Commit 4)
 		} else if words[i] == "(up)" && i > 0 {
 			words[i-1] = strings.ToUpper(words[i-1])
 			words = append(words[:i], words[i+1:]...)
@@ -52,21 +50,48 @@ func main() {
 		} else if words[i] == "(cap)" && i > 0 {
 			word := words[i-1]
 			if len(word) > 0 {
-				// Capitalize: First letter to Upper, rest to Lower
 				words[i-1] = strings.ToUpper(string(word[0])) + strings.ToLower(word[1:])
 			}
 			words = append(words[:i], words[i+1:]...)
 			i--
+
+		// 3. NUMBERED CASING (COMMIT 5)
+		} else if strings.HasPrefix(words[i], "(up,") && i > 0 {
+			numStr := strings.TrimRight(words[i+1], ")")
+			num, _ := strconv.Atoi(numStr)
+			for j := 1; j <= num; j++ {
+				if i-j >= 0 {
+					words[i-j] = strings.ToUpper(words[i-j])
+				}
+			}
+			words = append(words[:i], words[i+2:]...)
+			i--
+		} else if strings.HasPrefix(words[i], "(low,") && i > 0 {
+			numStr := strings.TrimRight(words[i+1], ")")
+			num, _ := strconv.Atoi(numStr)
+			for j := 1; j <= num; j++ {
+				if i-j >= 0 {
+					words[i-j] = strings.ToLower(words[i-j])
+				}
+			}
+			words = append(words[:i], words[i+2:]...)
+			i--
+		} else if strings.HasPrefix(words[i], "(cap,") && i > 0 {
+			numStr := strings.TrimRight(words[i+1], ")")
+			num, _ := strconv.Atoi(numStr)
+			for j := 1; j <= num; j++ {
+				if i-j >= 0 {
+					word := words[i-j]
+					words[i-j] = strings.ToUpper(string(word[0])) + strings.ToLower(word[1:])
+				}
+			}
+			words = append(words[:i], words[i+2:]...)
+			i--
 		}
 	}
 
-	// --- COMMIT 2: JOIN AND SAVE ---
+	// --- JOIN AND SAVE ---
 	result := strings.Join(words, " ")
-	err = os.WriteFile(args[1], []byte(result), 0644)
-	if err != nil {
-		fmt.Println("Error writing file:", err)
-		return
-	}
-
-	fmt.Println("Success: Commit 4 processed!")
+	os.WriteFile(args[1], []byte(result), 0644)
+	fmt.Println("Success: Commit 5 (Hex, Bin, and Numbered Casing) complete!")
 }
