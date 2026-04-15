@@ -8,25 +8,27 @@ import (
 )
 
 func main() {
-	// --- FILE HANDLING (Commit 2) ---
+	// --- COMMIT 2: FILE HANDLING ---
 	args := os.Args[1:]
 	if len(args) < 2 {
-		fmt.Println("Usage: go run . sample.txt result.txt")
+		fmt.Println("Usage: go run . <input.txt> <output.txt>")
 		return
 	}
 
+	// Read from sample.txt
 	content, err := os.ReadFile(args[0])
 	if err != nil {
 		fmt.Println("Error reading file:", err)
 		return
 	}
 
+	// Split into words
 	words := strings.Fields(string(content))
 
-	// --- PROCESSING LOOP ---
+	// --- THE PROCESSING LOOP (Commits 3 & 4) ---
 	for i := 0; i < len(words); i++ {
 
-		// HEX & BIN (Commit 3)
+		// COMMIT 3: Hex and Bin
 		if words[i] == "(hex)" && i > 0 {
 			val, _ := strconv.ParseInt(words[i-1], 16, 64)
 			words[i-1] = fmt.Sprint(val)
@@ -38,7 +40,7 @@ func main() {
 			words = append(words[:i], words[i+1:]...)
 			i--
 
-		// SINGLE CASING (Commit 4)
+		// COMMIT 4: Single Casing (up, low, cap)
 		} else if words[i] == "(up)" && i > 0 {
 			words[i-1] = strings.ToUpper(words[i-1])
 			words = append(words[:i], words[i+1:]...)
@@ -58,7 +60,7 @@ func main() {
 		}
 	}
 
-	// --- JOIN AND SAVE (Commit 2) ---
+	// --- COMMIT 2: JOIN AND SAVE ---
 	result := strings.Join(words, " ")
 	err = os.WriteFile(args[1], []byte(result), 0644)
 	if err != nil {
@@ -66,5 +68,5 @@ func main() {
 		return
 	}
 
-	fmt.Println("Commit 4 Complete: Hex, Bin, and Single Casing processed!")
+	fmt.Println("Success: Commit 4 processed!")
 }
