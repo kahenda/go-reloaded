@@ -18,3 +18,5 @@ This project is a command-line tool that processes a text file and applies speci
 ## Usage
 To run the tool, use the following command in your terminal:
 
+```bash
+go run . sample.txt result.txt
